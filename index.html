@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MEGAGYM | Future Fitness</title>
+    
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Exo+2:ital,wght@0,100..900;1,100..900&family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        mega: {
+                            dark: '#050505',
+                            card: '#0f0f0f',
+                            neon: '#39ff14', // Neon Green
+                            cyan: '#00ffff', // Electric Cyan
+                            accent: '#ff0055' // Hot Pink for highlights
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['"Exo 2"', 'sans-serif'],
+                        display: ['"Orbitron"', 'sans-serif'],
+                    },
+                    backgroundImage: {
+                        'grid-pattern': "linear-gradient(to right, #1a1a1a 1px, transparent 1px), linear-gradient(to bottom, #1a1a1a 1px, transparent 1px)",
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050505;
+            color: #ffffff;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050505; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #333; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #39ff14; 
+        }
+
+        .neon-text {
+            text-shadow: 0 0 10px rgba(57, 255, 20, 0.5),
+                         0 0 20px rgba(57, 255, 20, 0.3),
+                         0 0 40px rgba(57, 255, 20, 0.1);
+        }
+
+        .neon-border {
+            box-shadow: 0 0 5px rgba(0, 255, 255, 0.5), inset 0 0 10px rgba(0, 255, 255, 0.2);
+        }
+
+        .glass-panel {
+            background: rgba(20, 20, 20, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* 3D Canvas Container */
+        #canvas-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: all; /* Allows interaction */
+            overflow: hidden;
+        }
+
+        /* Grid Background Overlay */
+        .bg-grid {
+            background-size: 40px 40px;
+            mask-image: linear-gradient(to bottom, transparent, 10%, black, 90%, transparent);
+        }
+        
+        .nav-link {
+            position: relative;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 2px;
+            bottom: -4px;
+            left: 0;
+            background-color: #39ff14;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Glitch Effect on Hover for Titles */
+        .glitch-hover:hover {
+            animation: glitch 0.3s cubic-bezier(.25, .46, .45, .94) both infinite;
+            color: #39ff14;
+        }
+        @keyframes glitch {
+            0% { transform: translate(0) }
+            20% { transform: translate(-2px, 2px) }
+            40% { transform: translate(-2px, -2px) }
+            60% { transform: translate(2px, 2px) }
+            80% { transform: translate(2px, -2px) }
+            100% { transform: translate(0) }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-300 glass-panel border-b border-white/10" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex-shrink-0 flex items-center gap-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <i data-lucide="dumbbell" class="h-8 w-8 text-mega-neon"></i>
+                    <span class="font-display font-bold text-2xl tracking-wider text-white">MEGA<span class="text-mega-neon">GYM</span></span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="#home" class="nav-link font-display text-sm uppercase tracking-widest hover:text-mega-neon transition-colors px-3 py-2">Inicio</a>
+                        <a href="#about" class="nav-link font-display text-sm uppercase tracking-widest hover:text-mega-neon transition-colors px-3 py-2">Nosotros</a>
+                        <a href="#classes" class="nav-link font-display text-sm uppercase tracking-widest hover:text-mega-neon transition-colors px-3 py-2">Clases</a>
+                        <a href="#trainers" class="nav-link font-display text-sm uppercase tracking-widest hover:text-mega-neon transition-colors px-3 py-2">Staff</a>
+                        <a href="#membership" class="nav-link font-display text-sm uppercase tracking-widest hover:text-mega-neon transition-colors px-3 py-2">Precios</a>
+                    </div>
+                </div>
+                <div>
+                    <a href="#membership" class="hidden md:inline-flex items-center justify-center px-6 py-2 border border-mega-neon text-sm font-display font-medium rounded-sm text-mega-neon hover:bg-mega-neon hover:text-black transition-all duration-300 shadow-[0_0_15px_rgba(57,255,20,0.3)]">
+                        ÚNETE AHORA
+                    </a>
+                    <!-- Mobile menu button -->
+                    <button class="md:hidden text-white hover:text-mega-neon focus:outline-none">
+                        <i data-lucide="menu" class="h-8 w-8"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section with 3D Background -->
+    <section id="home" class="relative h-screen flex items-center justify-center overflow-hidden">
+        <!-- 3D Canvas -->
+        <div id="canvas-container"></div>
+        
+        <!-- Overlay Gradient -->
+        <div class="absolute inset-0 bg-gradient-to-t from-mega-dark via-transparent to-mega-dark/50 z-10 pointer-events-none"></div>
+
+        <!-- Hero Content -->
+        <div class="relative z-20 text-center px-4 max-w-5xl mx-auto pointer-events-none">
+            <h2 class="text-mega-cyan font-sans tracking-[0.2em] mb-4 text-sm md:text-base animate-pulse uppercase">El Futuro del Fitness está Aquí</h2>
+            <h1 class="font-display text-6xl md:text-8xl lg:text-9xl font-black text-white mb-6 leading-tight neon-text select-none">
+                EVOLVE<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-mega-neon to-mega-cyan">YOUR BODY</span>
+            </h1>
+            <p class="mt-4 max-w-2xl mx-auto text-lg md:text-xl text-gray-300 font-light mb-10 leading-relaxed">
+                Entrena en un espacio diseñado para la élite. Tecnología biomecánica, ambiente inmersivo y resultados garantizados.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center pointer-events-auto">
+                <a href="#membership" class="px-8 py-4 bg-mega-neon text-black font-display font-bold text-lg rounded-sm hover:bg-white transition-all shadow-[0_0_20px_rgba(57,255,20,0.5)] transform hover:-translate-y-1">
+                    EMPEZAR AHORA
+                </a>
+                <a href="#about" class="px-8 py-4 border border-white/30 backdrop-blur-sm text-white font-display font-bold text-lg rounded-sm hover:border-mega-cyan hover:text-mega-cyan transition-all">
+                    CONOCE EL GIMNASIO
+                </a>
+            </div>
+            
+            <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce text-white/50">
+                <i data-lucide="chevron-down" class="w-8 h-8"></i>
+            </div>
+        </div>
+        
+        <!-- Interactive Tip -->
+        <div class="absolute bottom-10 right-10 z-20 hidden md:flex items-center gap-2 text-xs font-mono text-mega-neon/70 pointer-events-none">
+            <i data-lucide="mouse-pointer-2" class="w-4 h-4"></i>
+            INTERACTÚA CON EL OBJETO 3D
+        </div>
+    </section>
+
+    <!-- Stats Banner -->
+    <div class="bg-mega-card border-y border-white/5 relative z-30">
+        <div class="max-w-7xl mx-auto px-4 py-8 grid grid-cols-2 md:grid-cols-4 gap-8">
+            <div class="text-center">
+                <div class="text-3xl md:text-4xl font-display font-bold text-white mb-1">24/7</div>
+                <div class="text-xs uppercase tracking-wider text-gray-500">Acceso Total</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl md:text-4xl font-display font-bold text-mega-neon mb-1">50+</div>
+                <div class="text-xs uppercase tracking-wider text-gray-500">Entrenadores Pro</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl md:text-4xl font-display font-bold text-white mb-1">2000m²</div>
+                <div class="text-xs uppercase tracking-wider text-gray-500">Instalaciones</div>
+            </div>
+            <div class="text-center">
+                <div class="text-3xl md:text-4xl font-display font-bold text-mega-cyan mb-1">Top 1</div>
+                <div class="text-xs uppercase tracking-wider text-gray-500">En Tecnología</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Section -->
+    <section id="about" class="py-24 bg-mega-dark relative">
+        <div class="absolute inset-0 bg-grid-pattern opacity-10"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <div class="relative">
+                    <div class="absolute -top-4 -left-4 w-24 h-24 border-t-2 border-l-2 border-mega-neon"></div>
+                    <div class="absolute -bottom-4 -right-4 w-24 h-24 border-b-2 border-r-2 border-mega-cyan"></div>
+                    <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?ixlib=rb-1.2.1&auto=format&fit=crop&w=1000&q=80" alt="Gym Interior" class="w-full h-auto grayscale hover:grayscale-0 transition-all duration-700 shadow-2xl rounded-sm">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-mega-neon/20 to-transparent mix-blend-overlay"></div>
+                </div>
+                <div>
+                    <h3 class="text-mega-neon font-display text-sm tracking-widest uppercase mb-2">Filosofía Megagym</h3>
+                    <h2 class="text-4xl md:text-5xl font-display font-bold text-white mb-6 glitch-hover">NO ES SOLO SUDOR,<br>ES <span class="text-transparent bg-clip-text bg-gradient-to-r from-mega-cyan to-white">CIENCIA.</span></h2>
+                    <p class="text-gray-400 text-lg mb-6 leading-relaxed">
+                        En MEGAGYM, fusionamos la estética industrial con la tecnología deportiva más avanzada. Nuestras instalaciones cuentan con maquinaria biomecánica conectada a la nube para trackear cada repetición.
+                    </p>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center text-gray-300">
+                            <i data-lucide="zap" class="text-mega-neon w-5 h-5 mr-3"></i>
+                            Zona de Peso Libre Olímpico
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <i data-lucide="activity" class="text-mega-cyan w-5 h-5 mr-3"></i>
+                            Cardio Theater con Realidad Virtual
+                        </li>
+                        <li class="flex items-center text-gray-300">
+                            <i data-lucide="smartphone" class="text-mega-accent w-5 h-5 mr-3"></i>
+                            App exclusiva para seguimiento de progreso
+                        </li>
+                    </ul>
+                    <button class="text-white border-b border-mega-neon pb-1 hover:text-mega-neon transition-colors font-display text-sm tracking-widest uppercase">
+                        Leer más sobre nosotros
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Classes Section -->
+    <section id="classes" class="py-24 bg-[#080808]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-display font-bold text-white mb-4">NUESTRAS <span class="text-mega-neon">CLASES</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Diseñadas para empujar tus límites. Desde alta intensidad hasta control mental.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Class Card 1 -->
+                <div class="group relative overflow-hidden rounded-sm bg-mega-card border border-white/5 hover:border-mega-neon/50 transition-all duration-300 h-96">
+                    <img src="https://images.unsplash.com/photo-1599058945522-28d584b6f0ff?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 p-6 w-full">
+                        <div class="flex justify-between items-end mb-2">
+                            <h3 class="text-2xl font-display font-bold text-white italic">CROSSFIT</h3>
+                            <span class="bg-mega-neon text-black text-xs font-bold px-2 py-1 rounded-sm">INTENSO</span>
+                        </div>
+                        <p class="text-gray-300 text-sm mb-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-4 group-hover:translate-y-0">
+                            Entrenamiento funcional de alta intensidad variado constantemente.
+                        </p>
+                        <div class="flex items-center gap-4 text-xs font-mono text-mega-cyan">
+                            <span><i data-lucide="clock" class="inline w-3 h-3 mr-1"></i> 60 MIN</span>
+                            <span><i data-lucide="flame" class="inline w-3 h-3 mr-1"></i> 800 KCAL</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Class Card 2 -->
+                <div class="group relative overflow-hidden rounded-sm bg-mega-card border border-white/5 hover:border-mega-cyan/50 transition-all duration-300 h-96">
+                    <img src="https://images.unsplash.com/photo-1518310383802-640c2de311b2?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 p-6 w-full">
+                        <div class="flex justify-between items-end mb-2">
+                            <h3 class="text-2xl font-display font-bold text-white italic">CYBER SPIN</h3>
+                            <span class="bg-mega-cyan text-black text-xs font-bold px-2 py-1 rounded-sm">CARDIO</span>
+                        </div>
+                        <p class="text-gray-300 text-sm mb-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-4 group-hover:translate-y-0">
+                            Ciclismo indoor con inmersión visual y música electrónica.
+                        </p>
+                        <div class="flex items-center gap-4 text-xs font-mono text-mega-neon">
+                            <span><i data-lucide="clock" class="inline w-3 h-3 mr-1"></i> 45 MIN</span>
+                            <span><i data-lucide="flame" class="inline w-3 h-3 mr-1"></i> 600 KCAL</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Class Card 3 -->
+                <div class="group relative overflow-hidden rounded-sm bg-mega-card border border-white/5 hover:border-mega-accent/50 transition-all duration-300 h-96">
+                    <img src="https://images.unsplash.com/photo-1599901860904-17e6ed7083a0?ixlib=rb-1.2.1&auto=format&fit=crop&w=800&q=80" class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-110 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent"></div>
+                    <div class="absolute bottom-0 left-0 p-6 w-full">
+                        <div class="flex justify-between items-end mb-2">
+                            <h3 class="text-2xl font-display font-bold text-white italic">POWER YOGA</h3>
+                            <span class="bg-mega-accent text-white text-xs font-bold px-2 py-1 rounded-sm">BALANCE</span>
+                        </div>
+                        <p class="text-gray-300 text-sm mb-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300 transform translate-y-4 group-hover:translate-y-0">
+                            Fuerza y flexibilidad en una secuencia dinámica bajo luces neón.
+                        </p>
+                        <div class="flex items-center gap-4 text-xs font-mono text-mega-neon">
+                            <span><i data-lucide="clock" class="inline w-3 h-3 mr-1"></i> 75 MIN</span>
+                            <span><i data-lucide="flame" class="inline w-3 h-3 mr-1"></i> 400 KCAL</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-12 text-center">
+                <button class="bg-transparent border border-white/30 text-white px-8 py-3 font-display text-sm tracking-widest hover:border-mega-neon hover:text-mega-neon transition-all">VER HORARIO COMPLETO</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Trainers Section -->
+    <section id="trainers" class="py-24 bg-mega-dark relative overflow-hidden">
+        <!-- Decorative background elements -->
+        <div class="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-mega-cyan/5 to-transparent pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
+            <h2 class="text-4xl md:text-5xl font-display font-bold text-white mb-16 text-right">EQUIPO <span class="text-mega-cyan">ÉLITE</span></h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- Trainer 1 -->
+                <div class="glass-panel p-4 rounded-sm hover:-translate-y-2 transition-transform duration-300 group">
+                    <div class="relative overflow-hidden mb-4 rounded-sm h-64">
+                        <img src="https://images.unsplash.com/photo-1567013127542-490d757e51fc?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500">
+                    </div>
+                    <h3 class="text-xl font-display font-bold text-white">ALEX STORM</h3>
+                    <p class="text-mega-cyan text-sm mb-3 font-mono">Head Coach</p>
+                    <p class="text-gray-400 text-xs leading-relaxed">Especialista en hipertrofia y nutrición deportiva. 10 años creando campeones.</p>
+                    <div class="mt-4 flex gap-3 text-gray-500">
+                        <i data-lucide="instagram" class="w-4 h-4 hover:text-white cursor-pointer"></i>
+                        <i data-lucide="twitter" class="w-4 h-4 hover:text-white cursor-pointer"></i>
+                    </div>
+                </div>
+
+                <!-- Trainer 2 -->
+                <div class="glass-panel p-4 rounded-sm hover:-translate-y-2 transition-transform duration-300 group">
+                    <div class="relative overflow-hidden mb-4 rounded-sm h-64">
+                        <img src="https://images.unsplash.com/photo-1548690312-e3b507d8c110?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500">
+                    </div>
+                    <h3 class="text-xl font-display font-bold text-white">SARAH CONNOR</h3>
+                    <p class="text-mega-neon text-sm mb-3 font-mono">CrossFit Lead</p>
+                    <p class="text-gray-400 text-xs leading-relaxed">Ex-atleta olímpica. Su lema es simple: "Si no te desafía, no te cambia".</p>
+                    <div class="mt-4 flex gap-3 text-gray-500">
+                        <i data-lucide="instagram" class="w-4 h-4 hover:text-white cursor-pointer"></i>
+                        <i data-lucide="linkedin" class="w-4 h-4 hover:text-white cursor-pointer"></i>
+                    </div>
+                </div>
+
+                <!-- Trainer 3 -->
+                <div class="glass-panel p-4 rounded-sm hover:-translate-y-2 transition-transform duration-300 group">
+                    <div class="relative overflow-hidden mb-4 rounded-sm h-64">
+                        <img src="https://images.unsplash.com/photo-1594381898411-846e7d193883?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500">
+                    </div>
+                    <h3 class="text-xl font-display font-bold text-white">JAX VEGA</h3>
+                    <p class="text-mega-accent text-sm mb-3 font-mono">Movilidad & Yoga</p>
+                    <p class="text-gray-400 text-xs leading-relaxed">Domina tu cuerpo. Expert en calistenia y rehabilitación funcional.</p>
+                    <div class="mt-4 flex gap-3 text-gray-500">
+                        <i data-lucide="instagram" class="w-4 h-4 hover:text-white cursor-pointer"></i>
+                        <i data-lucide="youtube" class="w-4 h-4 hover:text-white cursor-pointer"></i>
+                    </div>
+                </div>
+
+                <!-- Trainer 4 -->
+                <div class="glass-panel p-4 rounded-sm hover:-translate-y-2 transition-transform duration-300 group">
+                    <div class="relative overflow-hidden mb-4 rounded-sm h-64">
+                        <img src="https://images.unsplash.com/photo-1611672585731-fa10603fb9e0?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" class="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500">
+                    </div>
+                    <h3 class="text-xl font-display font-bold text-white">MARCUS REX</h3>
+                    <p class="text-white text-sm mb-3 font-mono">Boxing</p>
+                    <p class="text-gray-400 text-xs leading-relaxed">Velocidad y potencia. Clases que te dejarán sin aliento.</p>
+                    <div class="mt-4 flex gap-3 text-gray-500">
+                        <i data-lucide="instagram" class="w-4 h-4 hover:text-white cursor-pointer"></i>
+                        <i data-lucide="facebook" class="w-4 h-4 hover:text-white cursor-pointer"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Membership Section -->
+    <section id="membership" class="py-24 bg-[#080808]">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-display font-bold text-white mb-4">ELIGE TU <span class="text-mega-neon">NIVEL</span></h2>
+                <p class="text-gray-400">Sin contratos de permanencia. Cancela cuando quieras.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <!-- Basic Plan -->
+                <div class="bg-mega-card p-8 rounded-sm border border-white/10 hover:border-white/30 transition-all flex flex-col">
+                    <h3 class="text-xl font-display text-white mb-2">STARTER</h3>
+                    <div class="text-3xl font-bold text-white mb-6 font-mono">$29<span class="text-sm text-gray-500 font-sans">/mes</span></div>
+                    <ul class="space-y-4 mb-8 text-gray-400 text-sm flex-1">
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-mega-neon mr-2"></i> Acceso a máquinas</li>
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-mega-neon mr-2"></i> Vestuarios y duchas</li>
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-mega-neon mr-2"></i> 1 Sesión de diagnóstico</li>
+                    </ul>
+                    <button class="w-full py-3 border border-white/20 text-white font-display text-sm tracking-widest hover:bg-white hover:text-black transition-all">SELECCIONAR</button>
+                </div>
+
+                <!-- Pro Plan (Featured) -->
+                <div class="bg-mega-card p-8 rounded-sm border border-mega-neon relative transform md:-translate-y-4 shadow-[0_0_20px_rgba(57,255,20,0.15)] flex flex-col">
+                    <div class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 bg-mega-neon text-black px-4 py-1 text-xs font-bold uppercase tracking-widest">Más Popular</div>
+                    <h3 class="text-xl font-display text-mega-neon mb-2">PRO ATHLETE</h3>
+                    <div class="text-4xl font-bold text-white mb-6 font-mono text-shadow-neon">$59<span class="text-sm text-gray-500 font-sans">/mes</span></div>
+                    <ul class="space-y-4 mb-8 text-white text-sm flex-1">
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-mega-neon mr-2"></i> Acceso 24/7</li>
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-mega-neon mr-2"></i> Clases ilimitadas</li>
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-mega-neon mr-2"></i> Acceso a App Megagym</li>
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-mega-neon mr-2"></i> 2 invitados al mes</li>
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-mega-neon mr-2"></i> Sauna y Spa</li>
+                    </ul>
+                    <button class="w-full py-3 bg-mega-neon text-black font-display text-sm tracking-widest hover:bg-white transition-all font-bold">SELECCIONAR</button>
+                </div>
+
+                <!-- Elite Plan -->
+                <div class="bg-mega-card p-8 rounded-sm border border-white/10 hover:border-mega-cyan/50 transition-all flex flex-col">
+                    <h3 class="text-xl font-display text-mega-cyan mb-2">CYBER ELITE</h3>
+                    <div class="text-3xl font-bold text-white mb-6 font-mono">$99<span class="text-sm text-gray-500 font-sans">/mes</span></div>
+                    <ul class="space-y-4 mb-8 text-gray-400 text-sm flex-1">
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-mega-cyan mr-2"></i> Todo lo del plan PRO</li>
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-mega-cyan mr-2"></i> Entrenador Personal (2x/mes)</li>
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-mega-cyan mr-2"></i> Plan nutricional mensual</li>
+                        <li class="flex items-center"><i data-lucide="check" class="w-4 h-4 text-mega-cyan mr-2"></i> Merchandising exclusivo</li>
+                    </ul>
+                    <button class="w-full py-3 border border-white/20 text-white font-display text-sm tracking-widest hover:bg-mega-cyan hover:text-black transition-all">SELECCIONAR</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact & Footer -->
+    <footer class="bg-black border-t border-white/10 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
+                <div class="col-span-1 md:col-span-1">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i data-lucide="dumbbell" class="h-6 w-6 text-mega-neon"></i>
+                        <span class="font-display font-bold text-xl text-white">MEGA<span class="text-mega-neon">GYM</span></span>
+                    </div>
+                    <p class="text-gray-500 text-sm mb-6">
+                        Redefiniendo los límites humanos a través de la tecnología y el esfuerzo. Únete a la revolución.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-mega-neon transition-colors"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-mega-neon transition-colors"><i data-lucide="facebook" class="w-5 h-5"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-mega-neon transition-colors"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="text-white font-display font-bold mb-6">UBICACIÓN</h4>
+                    <p class="text-gray-400 text-sm mb-2">Av. del Futuro 2049</p>
+                    <p class="text-gray-400 text-sm mb-2">Ciudad Neón, CP 50505</p>
+                    <p class="text-gray-400 text-sm mt-4 font-mono text-mega-cyan cursor-pointer hover:underline">VER EN MAPA <i data-lucide="arrow-up-right" class="inline w-3 h-3"></i></p>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-display font-bold mb-6">CONTACTO</h4>
+                    <p class="text-gray-400 text-sm mb-2"><span class="text-white">Email:</span> info@megagym.com</p>
+                    <p class="text-gray-400 text-sm mb-2"><span class="text-white">Tel:</span> +1 (555) 909-0000</p>
+                    <p class="text-gray-400 text-sm mb-2"><span class="text-white">WhatsApp:</span> +1 (555) 909-0001</p>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-display font-bold mb-6">NEWSLETTER</h4>
+                    <div class="flex flex-col gap-3">
+                        <input type="email" placeholder="Tu email" class="bg-white/5 border border-white/10 px-4 py-2 text-white text-sm focus:outline-none focus:border-mega-neon rounded-sm">
+                        <button class="bg-mega-neon text-black font-bold px-4 py-2 text-sm uppercase rounded-sm hover:bg-white transition-colors">Suscribirse</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="border-t border-white/5 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-gray-600 text-xs text-center md:text-left">&copy; 2025 MEGAGYM. Todos los derechos reservados.</p>
+                <div class="flex gap-6 text-xs text-gray-600">
+                    <a href="#" class="hover:text-white">Privacidad</a>
+                    <a href="#" class="hover:text-white">Términos</a>
+                    <a href="#" class="hover:text-white">Cookies</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Three.js Interactive Script -->
+    <script>
+        // Inicializar Lucide Icons
+        lucide.createIcons();
+
+        // Configuración de la Escena 3D
+        const initThreeJS = () => {
+            const container = document.getElementById('canvas-container');
+            if (!container) return;
+
+            // Escena, Cámara y Renderizador
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x050505, 0.002); // Niebla oscura para profundidad
+
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            camera.position.z = 5;
+
+            const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(window.devicePixelRatio);
+            container.appendChild(renderer.domElement);
+
+            // Grupo Principal (Mancuerna Futurista)
+            const gymGroup = new THREE.Group();
+            scene.add(gymGroup);
+
+            // Materiales
+            const neonMaterial = new THREE.MeshStandardMaterial({ 
+                color: 0x39ff14, 
+                emissive: 0x39ff14,
+                emissiveIntensity: 0.5,
+                wireframe: true 
+            });
+            
+            const darkMaterial = new THREE.MeshStandardMaterial({
+                color: 0x111111,
+                roughness: 0.4,
+                metalness: 0.8
+            });
+
+            const cyanMaterial = new THREE.MeshStandardMaterial({
+                color: 0x00ffff,
+                emissive: 0x00ffff,
+                emissiveIntensity: 0.3,
+                wireframe: true
+            });
+
+            // Construcción de la Mancuerna Abstracta
+            
+            // 1. Barra Central
+            const handleGeo = new THREE.CylinderGeometry(0.1, 0.1, 3, 8);
+            const handle = new THREE.Mesh(handleGeo, darkMaterial);
+            handle.rotation.z = Math.PI / 2;
+            gymGroup.add(handle);
+
+            // Función para crear un peso "tech"
+            const createWeight = (xPos) => {
+                const weightGroup = new THREE.Group();
+                weightGroup.position.x = xPos;
+                
+                // Disco principal sólido
+                const disk1 = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.2, 0.3, 32), darkMaterial);
+                disk1.rotation.z = Math.PI / 2;
+                weightGroup.add(disk1);
+
+                // Jaula de alambre externa (Efecto Neon)
+                const wireGeo = new THREE.IcosahedronGeometry(1.5, 0);
+                const wireMesh = new THREE.Mesh(wireGeo, neonMaterial);
+                weightGroup.add(wireMesh);
+
+                // Anillo de energía flotante
+                const ringGeo = new THREE.TorusGeometry(1.8, 0.02, 16, 100);
+                const ring = new THREE.Mesh(ringGeo, cyanMaterial);
+                ring.rotation.y = Math.PI / 2;
+                weightGroup.add(ring);
+                
+                // Animar el anillo independientemente
+                return { group: weightGroup, ring: ring, wire: wireMesh };
+            };
+
+            const leftWeight = createWeight(-1.8);
+            const rightWeight = createWeight(1.8);
+
+            gymGroup.add(leftWeight.group);
+            gymGroup.add(rightWeight.group);
+
+            // Partículas de fondo (Polvo o energía)
+            const particlesGeo = new THREE.BufferGeometry();
+            const particlesCount = 700;
+            const posArray = new Float32Array(particlesCount * 3);
+
+            for(let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 20; // Esparcir en espacio
+            }
+
+            particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            const particlesMat = new THREE.PointsMaterial({
+                size: 0.02,
+                color: 0x00ffff,
+                transparent: true,
+                opacity: 0.8
+            });
+            const particlesMesh = new THREE.Points(particlesGeo, particlesMat);
+            scene.add(particlesMesh);
+
+
+            // Iluminación
+            const ambientLight = new THREE.AmbientLight(0x404040, 2); // Luz suave
+            scene.add(ambientLight);
+
+            const pointLight1 = new THREE.PointLight(0x39ff14, 2, 10); // Luz Verde Neón
+            pointLight1.position.set(2, 2, 2);
+            scene.add(pointLight1);
+
+            const pointLight2 = new THREE.PointLight(0x00ffff, 2, 10); // Luz Cyan
+            pointLight2.position.set(-2, -2, 2);
+            scene.add(pointLight2);
+
+            // Variables de Interacción
+            let mouseX = 0;
+            let mouseY = 0;
+            let targetRotationX = 0;
+            let targetRotationY = 0;
+
+            const windowHalfX = window.innerWidth / 2;
+            const windowHalfY = window.innerHeight / 2;
+
+            document.addEventListener('mousemove', (event) => {
+                mouseX = (event.clientX - windowHalfX) * 0.001;
+                mouseY = (event.clientY - windowHalfY) * 0.001;
+            });
+
+            // Animación
+            const animate = () => {
+                requestAnimationFrame(animate);
+
+                // Rotación base suave
+                gymGroup.rotation.y += 0.005;
+                gymGroup.rotation.z += 0.002;
+
+                // Rotación reactiva al mouse (interpolación suave)
+                targetRotationY = mouseX * 2;
+                targetRotationX = mouseY * 2;
+
+                gymGroup.rotation.y += 0.05 * (targetRotationY - gymGroup.rotation.y);
+                gymGroup.rotation.x += 0.05 * (targetRotationX - gymGroup.rotation.x);
+
+                // Animación de partes internas
+                leftWeight.ring.rotation.z -= 0.02;
+                rightWeight.ring.rotation.z -= 0.02;
+                leftWeight.wire.rotation.x += 0.01;
+                rightWeight.wire.rotation.x -= 0.01;
+
+                // Animación de partículas
+                particlesMesh.rotation.y = -mouseX * 0.2;
+                particlesMesh.rotation.x = -mouseY * 0.2;
+
+                renderer.render(scene, camera);
+            };
+
+            animate();
+
+            // Resize Handler
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        };
+
+        // Scroll Navbar Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('bg-black/90');
+                navbar.classList.remove('glass-panel');
+            } else {
+                navbar.classList.remove('bg-black/90');
+                navbar.classList.add('glass-panel');
+            }
+        });
+
+        // Iniciar todo
+        initThreeJS();
+    </script>
+</body>
+</html>
